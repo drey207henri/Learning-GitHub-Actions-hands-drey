@@ -11,7 +11,7 @@ jobs:
       - name: Running single command in Job1
         run: echo "Hi this is my first GitHub workflow"
       - name: Checking OS Release for GitHub hosted Runner
-        run: cat /etc/os release
+        run: cat /etc/os-release
         
     
         
