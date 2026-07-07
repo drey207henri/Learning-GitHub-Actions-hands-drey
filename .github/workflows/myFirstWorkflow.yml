@@ -27,8 +27,28 @@ jobs:
           echo "current time is `date`"
           sleep 20
           cat /etc/resolv.conf
+
+
+  job3:
+    name: JOB3
+    needs: job1
+    runs-on: ubuntu-latest
+    steps:
+      - name: job with single depedency
+        run: |
+          sleep 20
+          ls /home
+          ls /var
+
+  job4:
+    name: JOB4 
+    needs: [job1, job2, job3]
+    runs-on: ubuntu-latest
+    steps:
+      - name: job for multiple depedencies
+        run: | 
+          sleep 10
+          ls /usr
+          ls /
         
-        
-    
-        
-        
+
