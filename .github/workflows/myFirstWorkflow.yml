@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "5 * * * *"
   workflow_dispatch:
-  pull:
+  #pull:
 
 jobs:
   # job ID ( you can have any logical name for the job. For this practice will name it as job1)
