@@ -1,6 +1,11 @@
 name: my-first-workflow
 # To get a trigeer on every push in this repo in my branch
-on: push
+on: 
+  push:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+  pull:
 
 jobs:
   # job ID ( you can have any logical name for the job. For this practice will name it as job1)
