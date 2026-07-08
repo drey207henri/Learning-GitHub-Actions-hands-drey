@@ -1,0 +1,47 @@
+name: upload-artifacts-actions
+on:
+  push:
+jobs:
+  artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: step-1
+        run: |
+          pwd
+          ls -ltr
+          hostname
+      - name: step-2 step2-checkout
+        uses: actions/checkout@v7.0.0
+      - name: step3
+        run: |
+          touch myartifacts.txt
+          echo `ls -ltr` > myartifacts.txt
+          mkdir artifacts
+          echo `hostname` > artifacts/list.txt
+          echo `ls -ltr` > artifacts/hostname.txt
+      - name: upload single file
+        uses: actions/upload-artifact@v7.0.1
+        with: 
+          name: single_file
+          path: ./myartifacts.txt
+      - name: upload from directory
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: directory_artifacts
+          path: artifacts/
+      - name: upload from multiple paths
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: multple_path
+          path: |
+            ./myartifacts.txt
+            artifacts/
+      - name: upload from multiple paths with exclusions
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: multiple_path_exclusion
+          path: |
+            ./myartifacts.txt
+            artifacts/
+            !**/hostname.txt
+
