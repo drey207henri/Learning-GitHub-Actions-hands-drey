@@ -1,0 +1,11 @@
+name: dec-workflow
+on: push
+jobs:
+  build:
+    name: Dec project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Running single command in build
+        run: echo "Hi, this is my first nightout"
+      - name: Checking OS Release for GitHub workflow
+        run: cat /etc/os-release
