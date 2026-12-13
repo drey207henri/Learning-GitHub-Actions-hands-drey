@@ -24,7 +24,7 @@ jobs:
   build3:
     name: Johannes-project
     runs-on: ubuntu-latest
-    needs: Mayowa-project
+    needs: build2
     steps:
       - name: single depedency Checking the Hostname for Runner 
         run: hostname
@@ -37,7 +37,7 @@ jobs:
   build4:
     name: Murphy-project
     runs-on: ubuntu-latest
-    needs: [Mayowa-project, Johannes-project, Henri-project]
+    needs: [build2, build3, build]
     steps:
       - name: multiple depedencies hostname
         run: hostname
