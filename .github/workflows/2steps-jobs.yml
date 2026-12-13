@@ -15,7 +15,7 @@ jobs:
     steps:
       - name: Checking the Hostname for Runner 
         run: hostname
-      - name:
+      - name: my name and time
         run: |
           echo "Hi my name is Dare Obalola"
           echo "current time is `date`"
