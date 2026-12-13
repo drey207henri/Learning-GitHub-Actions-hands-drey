@@ -1,4 +1,4 @@
-name: dec-workflow
+name: 2026dec-workflow
 on: push
 jobs:
   build:
