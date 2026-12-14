@@ -11,7 +11,7 @@ jobs:
           ls -ltr
           hostname
       - name: step-2 checkout
-        uses: aactions/checkout@v6.1.0
+        uses: actions/checkout@v6.1.0
       - name: step-3
         run: |
           touch myartifacts.txt
