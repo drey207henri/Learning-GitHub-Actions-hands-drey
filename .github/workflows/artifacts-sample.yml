@@ -1,0 +1,25 @@
+name: dare-feb-workflow
+on: push
+jobs:
+  build:
+    name: Bremen-project
+    runs-on: ubuntu-latest
+    steps:
+      - name: step-1
+        run: |
+          pwd
+          ls -ltr
+          hostname
+      - name: step-2 checkout
+        uses: aactions/checkout@v6.1.0
+      - name: step-3
+        run: |
+          touch myartifacts.txt
+          echo `date` > myartifacts.txt
+          ls -ltr
+          hostname
+      - name: Upload signle file
+        uses: actions/upload-artifact@v7
+        with:
+          name: single_file
+          path: ./myartifacts.txt
