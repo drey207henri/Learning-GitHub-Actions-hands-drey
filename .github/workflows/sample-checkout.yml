@@ -10,8 +10,6 @@ jobs:
           pwd
           ls -ltr
           hostname
-          top
-          df -sh
       - name: step-2 checkout
         uses: actions/checkout@v6.1.0
       - name: step-3
@@ -19,5 +17,3 @@ jobs:
           pwd
           ls -ltr
           hostname
-          top
-          df -sh
