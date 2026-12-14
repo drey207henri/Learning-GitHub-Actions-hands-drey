@@ -13,7 +13,7 @@ jobs:
           top
           df -sh
       - name: step-2 checkout
-        uses: aactions/checkout@v6.1.0
+        uses: actions/checkout@v6.1.0
       - name: step-3
         run: |
           pwd
