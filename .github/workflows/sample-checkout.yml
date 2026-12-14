@@ -1,0 +1,23 @@
+name: dare-Jan-workflow
+on: push
+jobs:
+  build:
+    name: Germany-project
+    runs-on: ubuntu-latest
+    steps:
+      - name: step-1
+        run: |
+          pwd
+          ls -ltr
+          hostname
+          top
+          df -sh
+      - name: step-2 checkout
+        uses: aactions/checkout@v6.1.0
+      - name: step-3
+        run: |
+          pwd
+          ls -ltr
+          hostname
+          top
+          df -sh
