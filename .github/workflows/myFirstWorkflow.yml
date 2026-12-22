@@ -29,6 +29,26 @@ jobs:
                 name: unit-test-report
                 path: reports/
 
+
+    codeql:
+        name: CodeQL Security Scan
+        runs-on: ubuntu-latest
+        # CodeQL uploads its findings to the repo's Security tab,
+        # so this job needs extra permissions on the GITHUB_TOKEN.
+        permissions:
+            security-events: write   # upload scan results
+            contents: read           # read the code
+            actions: read            # read workflow info
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7.0.1
+            - name: Initialize CodeQL
+              uses: github/codeql-action/init@v4
+              with:
+                languages: python
+            - name: Perform CodeQL Analysis
+              uses: github/codeql-action/analyze@v4
+
     ####### exercise in commit
 
             
