@@ -135,16 +135,17 @@ jobs:
               with:
                 username: ${{ secrets.DOCKERHUB_USERNAME }}
                 password: ${{ secrets.DOCKERHUB_TOKEN }}
-            - name: Tag Docker Image
+            # Secrets and ${{ }} values are passed in through env: and used as normal
+            # shell variables ("$VAR"), never pasted into the script with ${{ }}.
+            - name: Tag and Push Docker Image to Docker Hub
+              env:
+                DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+                IMAGE_TAG: ${{ needs.build.outputs.image-tags }}
               run: |
-                IMAGE_TAG="${{ needs.build.outputs.image-tags }}"
-                docker image tag my-app:$IMAGE_TAG ${{ secrets.DOCKERHUB_USERNAME }}/my-app:$IMAGE_TAG
-                docker image tag my-app:$IMAGE_TAG ${{ secrets.DOCKERHUB_USERNAME }}/my-app:latest
-            - name: Push Docker Image to Docker Hub
-              run: |
-                IMAGE_TAG="${{ needs.build.outputs.image-tags }}"
-                docker push ${{ secrets.DOCKERHUB_USERNAME }}/my-app:$IMAGE_TAG
-                docker push ${{ secrets.DOCKERHUB_USERNAME }}/my-app:latest
+                docker image tag "my-app:$IMAGE_TAG" "$DOCKERHUB_USERNAME/my-app:$IMAGE_TAG"
+                docker image tag "my-app:$IMAGE_TAG" "$DOCKERHUB_USERNAME/my-app:latest"
+                docker push "$DOCKERHUB_USERNAME/my-app:$IMAGE_TAG"
+                docker push "$DOCKERHUB_USERNAME/my-app:latest"
 
     ####### exercise in commit
 
