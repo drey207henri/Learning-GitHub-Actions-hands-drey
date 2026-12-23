@@ -11,21 +11,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 ENV FLASK_ENV=production \
     PYTHONPATH=/app
 
-# Install minimal build tools (for any dependencies needing compilation)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential gcc \
- && rm -rf /var/lib/apt/lists/*
-
-# Copy dependency list first for caching
+# Copy the locked dependency list first (better layer caching).
+# requirements.txt pins every package to an exact version + SHA-256 hash
+# (generated from requirements.in with `uv pip compile --generate-hashes`).
 COPY requirements.txt .
 
-# Install dependencies (ensure gunicorn is included)
-RUN pip install --upgrade pip \
- && pip install --no-cache-dir -r requirements.txt \
- && pip install --no-cache-dir gunicorn
+# Install dependencies securely:
+#   --require-hashes      refuse any package whose hash doesn't match the lock file
+#   --only-binary :all:   install prebuilt wheels only, never run setup.py scripts
+# (No compiler needed any more, so build-essential/gcc were removed.)
+RUN pip install --no-cache-dir --require-hashes --only-binary :all: -r requirements.txt
 
-# Copy only necessary application code (other files excluded via .dockerignore)
-COPY . .
+# Copy ONLY the application code (not the whole folder)
+COPY app.py .
 
 # Create non-root user for security
 RUN useradd -m appuser
