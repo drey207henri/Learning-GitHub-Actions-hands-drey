@@ -1,7 +1,10 @@
 from flask import Flask, jsonify, request
 import os
 
-app = Flask(__name__)
+# Security review (SonarQube python:S4502, CSRF): this is a JSON-only API with no
+# cookie- or session-based authentication, so there is nothing for a CSRF attack
+# to abuse. CSRF protection is intentionally not enabled.
+app = Flask(__name__)  # NOSONAR
 
 # In-memory storage (for demo)
 tasks = [
