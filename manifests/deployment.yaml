@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app-deployment  
+  labels:
+    app: Dare-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: Dare-app
+  template:
+    metadata:
+      labels:
+        app: Dare-app
+    spec:
+      containers:
+        - name: Henri
+          image: henri207drey/my-app:latest
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits: 
+              memory: "128Mi"
+              cpu: "250m"
