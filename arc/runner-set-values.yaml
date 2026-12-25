@@ -1,0 +1,24 @@
+# Helm values for the ARC runner scale set (chart: gha-runner-scale-set)
+# Install:
+#   helm install arc-runner-set --namespace arc-runners \
+#     -f arc/runner-set-values.yaml \
+#     oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
+# Workflows use it with:  runs-on: arc-runner-set   (the Helm release name)
+
+githubConfigUrl: "https://github.com/drey207henri/Learning-GitHub-Actions-hands-drey"
+
+# Kubernetes secret (created by hand, never committed) holding a fine-grained PAT
+# in key "github_token"
+githubConfigSecret: gha-runner-pat
+
+minRunners: 0   # no idle pods; a runner pod starts when a job is queued
+maxRunners: 2
+
+template:
+  spec:
+    # Deploy permissions for namespace "dev" only (see arc/runner-rbac.yaml)
+    serviceAccountName: arc-deployer
+    containers:
+      - name: runner
+        image: ghcr.io/actions/actions-runner:latest
+        command: ["/home/runner/run.sh"]

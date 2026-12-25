@@ -153,7 +153,9 @@ jobs:
         NAMESPACE: ${{ vars.NAMESPACE }}
       # build is listed so needs.build.outputs is available (needs only exposes direct dependencies)
       needs: [build, publish-dockerhub]
-      runs-on: ubuntu-latest
+      # Self-hosted ARC runner scale set inside the kind cluster (see arc/).
+      # The runner pod reaches the cluster with its own service account, so no kubeconfig secret is needed.
+      runs-on: arc-runner-set
       steps:
         - name: Checkout Code
           uses: actions/checkout@v7.0.1
@@ -161,22 +163,16 @@ jobs:
           uses: azure/setup-kubectl@bda439f5f36b99b262ebdcd3613869bddb064c8e # v5.2.0
           with:
             version: 'latest'
-        - name: Configure kubeconfig
-          env:
-            KUBECONFIG_DATA: ${{ secrets.KUBECONFIG }}
+        - name: Check cluster access
           run: |
-            mkdir -p "$HOME/.kube"
-            printf '%s\n' "$KUBECONFIG_DATA" > "$HOME/.kube/config"
-            chmod 600 "$HOME/.kube/config"
             kubectl version
-            kubectl get nodes
-        # yq is preinstalled on GitHub's ubuntu-latest runners, no download needed
+            kubectl auth can-i create deployments -n "$NAMESPACE"
         - name: Update Deployment Image
           env:
             DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
             IMAGE_TAG: ${{ needs.build.outputs.image-tags }}
           run: |
-            yq e -i ".spec.template.spec.containers[0].image = \"$DOCKERHUB_USERNAME/my-app:$IMAGE_TAG\"" manifests/deployment.yaml
+            sed -i "s|image: .*|image: $DOCKERHUB_USERNAME/my-app:$IMAGE_TAG|" manifests/deployment.yaml
             cat manifests/deployment.yaml
         - name: Create Namespace if not exists
           run: |
