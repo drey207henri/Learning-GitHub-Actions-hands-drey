@@ -14,6 +14,8 @@ spec:
       labels:
         app: Dare-app
     spec:
+      # The app never calls the Kubernetes API, so don't mount a service account token
+      automountServiceAccountToken: false
       containers:
         - name: Henri
           image: henri207drey/my-app:latest
@@ -23,6 +25,8 @@ spec:
             requests:
               memory: "64Mi"
               cpu: "50m"
-            limits: 
+              ephemeral-storage: "64Mi"
+            limits:
               memory: "128Mi"
               cpu: "250m"
+              ephemeral-storage: "256Mi"

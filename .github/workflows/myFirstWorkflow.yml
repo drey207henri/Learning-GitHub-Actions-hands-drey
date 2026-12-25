@@ -151,41 +151,43 @@ jobs:
         name: DEV  
       env:
         NAMESPACE: ${{ vars.NAMESPACE }}
-      needs: publish-dockerhub
+      # build is listed so needs.build.outputs is available (needs only exposes direct dependencies)
+      needs: [build, publish-dockerhub]
       runs-on: ubuntu-latest
       steps:
         - name: Checkout Code
           uses: actions/checkout@v7.0.1
         - name: Set up kubectl
-          uses: azure/setup-kubectl@v3.0.0
+          uses: azure/setup-kubectl@bda439f5f36b99b262ebdcd3613869bddb064c8e # v5.2.0
           with:
             version: 'latest'
         - name: Configure kubeconfig
+          env:
+            KUBECONFIG_DATA: ${{ secrets.KUBECONFIG }}
           run: |
-            echo "${{ secrets.KUBECONFIG }}" > kubeconfig.yaml
-            export KUBECONFIG=kubeconfig.yaml
+            mkdir -p "$HOME/.kube"
+            printf '%s\n' "$KUBECONFIG_DATA" > "$HOME/.kube/config"
+            chmod 600 "$HOME/.kube/config"
             kubectl version
             kubectl get nodes
-        - name: Install yq
-          run: |
-            sudo curl -L https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -o /usr/local/bin/yq
-            sudo chmod +x /usr/local/bin/yq
-            yq --version
+        # yq is preinstalled on GitHub's ubuntu-latest runners, no download needed
         - name: Update Deployment Image
+          env:
+            DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+            IMAGE_TAG: ${{ needs.build.outputs.image-tags }}
           run: |
-            IMAGE_TAG=${{ needs.build.outputs.image-tags }}
-            yq e -i ".spec.template.spec.containers[0].image = \"henri207drey/my-app:$IMAGE_TAG\"" manifests/deployment.yaml
-            manifests/deployment.yaml
+            yq e -i ".spec.template.spec.containers[0].image = \"$DOCKERHUB_USERNAME/my-app:$IMAGE_TAG\"" manifests/deployment.yaml
+            cat manifests/deployment.yaml
         - name: Create Namespace if not exists
           run: |
-            kubectl get namespace $NAMESPACE || kubectl create namespace $NAMESPACE
+            kubectl get namespace "$NAMESPACE" || kubectl create namespace "$NAMESPACE"
         - name: Deploy to Kubernetes
           run: |
-            kubectl apply -f manifests/deployment.yaml
-            kubectl apply -f manifests/service.yaml
+            kubectl apply -f manifests/deployment.yaml -n "$NAMESPACE"
+            kubectl apply -f manifests/service.yaml -n "$NAMESPACE"
         - name: verify deployment
           run: |
-            kubectl rollout status deployment/thinknyx -n $NAMESPACE
+            kubectl rollout status deployment/my-app-deployment -n $NAMESPACE
             kubectl get all -n $NAMESPACE
       
 
