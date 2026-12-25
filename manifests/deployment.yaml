@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app-deployment  
+  labels:
+    app: Dare-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: Dare-app
+  template:
+    metadata:
+      labels:
+        app: Dare-app
+    spec:
+      # The app never calls the Kubernetes API, so don't mount a service account token
+      automountServiceAccountToken: false
+      containers:
+        - name: Henri
+          image: henri207drey/my-app:latest
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+              ephemeral-storage: "64Mi"
+            limits:
+              memory: "128Mi"
+              cpu: "250m"
+              ephemeral-storage: "256Mi"
