@@ -17,7 +17,7 @@ spec:
       # The app never calls the Kubernetes API, so don't mount a service account token
       automountServiceAccountToken: false
       containers:
-        - name: Henri
+        - name: my-app
           image: henri207drey/my-app:latest
           ports:
             - containerPort: 8000
