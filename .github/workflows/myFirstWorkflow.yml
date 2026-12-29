@@ -37,3 +37,10 @@ jobs:
       NAMESPACE: dev
       IMAGE_NAME: henri207drey/my-app
       IMAGE_TAG: ${{ needs.ci-pipeline.outputs.image-tag }}
+
+  selenium-tests:
+    name: Run Selenium Tests
+    needs: cd-pipeline
+    uses: drey207henri/drey-reusable-workflow/.github/workflows/run-selenium-tests.yml@main
+    with:
+      ENVIRONMENT: DEV
