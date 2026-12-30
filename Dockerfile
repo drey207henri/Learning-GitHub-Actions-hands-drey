@@ -34,4 +34,6 @@ EXPOSE 8000
 
 # Use Gunicorn for production serving
 # Replace `app:app` with your Flask instance path if different
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "app:app"]
+# 1 worker with 4 threads: idle keep-alive connections (e.g. from Chrome) no longer block
+# the only worker, and all threads share the same in-memory task list.
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "4", "app:app"]
